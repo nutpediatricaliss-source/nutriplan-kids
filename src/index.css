@@ -33,6 +33,19 @@ All colors MUST be HSL.
     --accent-ui-dislike-border: 8.57142857 45.32374101% 72.74509804%;
     --accent-ui-templates: 96.00000000 31.25000000% 93.72549020%;
     --accent-ui-templates-border: 102.50000000 27.90697674% 83.13725490%;
+    --section-divider: 38.18181818 32.35294118% 86.66666667%;
+
+    /* Softer title bands, used only by the patient record cards. */
+    --band-peach-bg: 32.30769231 92.85714286% 94.50980392%;
+    --band-peach-fg: 29.68421053 52.48618785% 35.49019608%;
+    --band-blue-bg: 207.69230769 41.93548387% 93.92156863%;
+    --band-blue-fg: 209.45454545 34.59119497% 31.17647059%;
+    --band-sage-bg: 95.00000000 35.29411765% 93.33333333%;
+    --band-sage-fg: 109.09090909 22.44897959% 28.82352941%;
+    --band-butter-bg: 44.51612903 79.48717949% 92.35294118%;
+    --band-butter-fg: 40.43478261 60.52631579% 29.80392157%;
+    --band-sand-bg: 36.92307692 39.39393939% 93.52941176%;
+    --band-sand-fg: 36.00000000 18.98734177% 30.98039216%;
     --support-sage: 98.82352941 33.33333333% 90.00000000%;
     --support-sage-foreground: 104.21052632 21.59090909% 34.50980392%;
     --support-blue: 207.00000000 41.66666667% 90.58823529%;
@@ -186,21 +199,34 @@ All colors MUST be HSL.
   .agenda-weekdays { background: hsl(var(--accent-ui-butter)); color: hsl(var(--accent-ui-butter-text)); }
   .agenda-weekend.agenda-weekend { background: hsl(var(--accent-ui-weekend)); }
   .agenda-today.agenda-today { background: hsl(var(--accent-ui-peach)); box-shadow: inset 0 0 0 1px hsl(var(--accent-ui-gold)); }
-  .patient-band > :first-child, .pending-band > :first-child {
+  .pending-band > :first-child {
     border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0;
     background: hsl(var(--band-bg)); color: hsl(var(--band-fg));
   }
+  /* Patient record cards: a thin inset bar instead of a full-width header band. */
+  .patient-band > :first-child {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 32px; margin: 10px 10px 14px; padding: 0 10px; border-radius: 8px;
+    background: hsl(var(--band-bg)); color: hsl(var(--band-fg));
+  }
+  .patient-band > :first-child h3 { font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .patient-band > :first-child button { height: 26px; min-height: 26px; padding: 0 10px; border-radius: 8px; font-size: 12px; }
+  .patient-band > :not(:first-child) { padding: 0 14px 14px; }
   .band-peach { --band-bg: var(--accent-ui-peach); --band-fg: var(--accent-ui-peach-text); }
   .band-blue { --band-bg: var(--accent-ui-blue); --band-fg: var(--accent-ui-blue-text); }
   .band-sage { --band-bg: var(--accent-ui-sage); --band-fg: var(--accent-ui-sage-text); }
   .band-butter { --band-bg: var(--accent-ui-butter); --band-fg: var(--accent-ui-butter-text); }
   .band-sand { --band-bg: var(--accent-ui-sand); --band-fg: var(--accent-ui-sand-text); }
+  .patient-band.band-peach { --band-bg: var(--band-peach-bg); --band-fg: var(--band-peach-fg); }
+  .patient-band.band-blue { --band-bg: var(--band-blue-bg); --band-fg: var(--band-blue-fg); }
+  .patient-band.band-sage { --band-bg: var(--band-sage-bg); --band-fg: var(--band-sage-fg); }
+  .patient-band.band-butter { --band-bg: var(--band-butter-bg); --band-fg: var(--band-butter-fg); }
+  .patient-band.band-sand { --band-bg: var(--band-sand-bg); --band-fg: var(--band-sand-fg); }
   .patient-tag-allergy.patient-tag-allergy, .patient-tag-allergy:hover { background: hsl(var(--accent-ui-allergy)); color: hsl(var(--accent-ui-allergy-text)); border-color: hsl(var(--accent-ui-allergy-text) / 0.25); }
   .patient-tag-intolerance.patient-tag-intolerance, .patient-tag-intolerance:hover { background: hsl(var(--accent-ui-intolerance)); color: hsl(var(--accent-ui-intolerance-text)); border-color: hsl(var(--accent-ui-intolerance-text) / 0.25); }
   .patient-preference-like.patient-preference-like { border-color: hsl(var(--accent-ui-sage-strong)); }
   .patient-preference-dislike.patient-preference-dislike { border-color: hsl(var(--accent-ui-dislike-border)); }
-  .templates-panel { background: hsl(var(--accent-ui-templates)); outline: 1px solid hsl(var(--accent-ui-templates-border)); border-radius: var(--radius); }
-  .template-card.template-card { background: hsl(var(--card)); border-color: hsl(var(--accent-ui-templates-border)); }
+  .section-divider { height: 1px; background: hsl(var(--section-divider)); }
   .template-title { color: hsl(var(--accent-ui-sage-text)); }
   .template-use.template-use, .template-use:hover { background: hsl(var(--accent-ui-sage-strong)); color: hsl(var(--accent-ui-surface)); }
   .template-edit.template-edit, .template-edit:hover { border-color: hsl(var(--accent-ui-sage-strong)); color: hsl(var(--accent-ui-sage-text)); }

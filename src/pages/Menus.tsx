@@ -362,7 +362,7 @@ export default function Menus() {
   };
 
   const PlanCard = ({ plan, isTemplate = false }: { plan: PlanMenu; isTemplate?: boolean }) => (
-    <Card className={`group rounded-2xl transition-all hover:shadow-lg ${isTemplate ? "template-card" : "shadow-sm"}`}>
+    <Card className="group rounded-2xl shadow-sm transition-all hover:shadow-lg">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="min-w-0 flex-1">
@@ -431,7 +431,7 @@ export default function Menus() {
 
   return (
     <div className="space-y-5">
-      {loading ? <div className="flex justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div> : <div className="space-y-10">
+      {loading ? <div className="flex justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div> : <div className="space-y-5">
       {/* Plans Section */}
       <div className="space-y-5">
         <div className="flex items-center justify-between">
@@ -468,8 +468,10 @@ export default function Menus() {
         )}
       </div>
 
+      <div className="section-divider" aria-hidden="true" />
+
       {/* Templates Section */}
-      <div className="templates-panel space-y-5">
+      <div className="space-y-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h2 className="template-title text-xl font-bold tracking-tight flex items-center gap-2">
