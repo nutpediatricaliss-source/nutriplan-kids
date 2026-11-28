@@ -41,3 +41,7 @@
 - [x] Add nullable validated item marks and preserve them across all template/copy paths.
 - [x] Add compact exclusive orange/purple mark controls and menu-name colors.
 - [x] Render marked item names in both PDF menu layouts; test plans, templates, copying and PDF export; commit.
+
+# PDF page orientation
+- [x] Set A4 orientation explicitly on every added page while preserving all layouts and content.
+- [x] Test consecutive landscape menu pages, optional sections, and unchanged portrait output; commit.

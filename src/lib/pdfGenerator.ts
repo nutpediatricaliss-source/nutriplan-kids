@@ -273,7 +273,7 @@ function renderPortada(doc: jsPDF, plan: PlanMenu, logoData: LoadedImage | null)
 }
 
 function renderGeneralidades(doc: jsPDF, config: PdfConfig, logoData: LoadedImage | null) {
-  doc.addPage();
+  doc.addPage("a4", "portrait");
   addHeaderWithLogo(doc, logoData);
 
   doc.setFont("times", "bold");
@@ -373,7 +373,7 @@ async function renderMenuLista(doc: jsPDF, data: PdfData, config: PdfConfig, log
     const weekHasItems = data.items.some((i) => i.dia >= weekStart && i.dia <= weekEnd);
     if (!weekHasItems) continue;
 
-    doc.addPage();
+    doc.addPage("a4", "portrait");
     addHeaderWithLogo(doc, logoData);
 
     doc.setFont("times", "bold");
@@ -433,7 +433,7 @@ async function renderMenuLista(doc: jsPDF, data: PdfData, config: PdfConfig, log
 
       if (y - 4 + blockH > BOTTOM && y > 46) {
         drawFooter(doc, config.contacto);
-        doc.addPage();
+        doc.addPage("a4", "portrait");
         addHeaderWithLogo(doc, logoData);
         y = 34;
       }
@@ -670,7 +670,7 @@ function renderMenuGrid(doc: jsPDF, data: PdfData, config: PdfConfig, logoData: 
 }
 
 function renderSnacks(doc: jsPDF, config: PdfConfig, logoData: LoadedImage | null) {
-  doc.addPage("portrait");
+  doc.addPage("a4", "portrait");
   addHeaderWithLogo(doc, logoData);
 
   doc.setFont("times", "bold");
@@ -693,7 +693,7 @@ function renderSnacks(doc: jsPDF, config: PdfConfig, logoData: LoadedImage | nul
 }
 
 function renderRecomendaciones(doc: jsPDF, config: PdfConfig, logoData: LoadedImage | null) {
-  doc.addPage("portrait");
+  doc.addPage("a4", "portrait");
   addHeaderWithLogo(doc, logoData);
 
   doc.setFont("times", "bold");
@@ -727,7 +727,7 @@ async function renderRecetas(doc: jsPDF, data: PdfData, config: PdfConfig, logoD
 
   const pageW = 210;
 
-  doc.addPage("portrait");
+  doc.addPage("a4", "portrait");
   addHeaderWithLogo(doc, logoData);
 
   doc.setFont("times", "bold");
@@ -745,7 +745,7 @@ async function renderRecetas(doc: jsPDF, data: PdfData, config: PdfConfig, logoD
 
     if (y > FOOTER_Y - 60) {
       drawFooter(doc, config.contacto);
-      doc.addPage("portrait");
+      doc.addPage("a4", "portrait");
       addHeaderWithLogo(doc, logoData);
       y = 30;
     }
@@ -797,7 +797,7 @@ async function renderRecetas(doc: jsPDF, data: PdfData, config: PdfConfig, logoD
         for (const l of lines) {
           if (y > FOOTER_Y - 10) {
             drawFooter(doc, config.contacto);
-            doc.addPage("portrait");
+            doc.addPage("a4", "portrait");
             addHeaderWithLogo(doc, logoData);
             y = 30;
           }
@@ -827,7 +827,7 @@ async function renderRecetas(doc: jsPDF, data: PdfData, config: PdfConfig, logoD
         for (const l of lines) {
           if (y > FOOTER_Y - 10) {
             drawFooter(doc, config.contacto);
-            doc.addPage("portrait");
+            doc.addPage("a4", "portrait");
             addHeaderWithLogo(doc, logoData);
             y = 30;
           }
@@ -845,7 +845,7 @@ async function renderRecetas(doc: jsPDF, data: PdfData, config: PdfConfig, logoD
 }
 
 function renderAgradecimiento(doc: jsPDF, config: PdfConfig, logoData: LoadedImage | null) {
-  doc.addPage("portrait");
+  doc.addPage("a4", "portrait");
   const w = doc.internal.pageSize.getWidth();
   const h = doc.internal.pageSize.getHeight();
 
