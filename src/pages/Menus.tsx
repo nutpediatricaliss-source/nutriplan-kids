@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import type { PlanMenu } from "@/lib/types";
+import { createMenuPlan, createMenuPlanFromTemplate } from "@/lib/menuActions";
 import { normalizeItemMark } from "@/lib/itemMarks";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,17 +50,8 @@ export default function Menus() {
   }, []);
 
   const createPlan = async () => {
-    const { data, error } = await supabase
-      .from("planes_menu")
-      .insert({
-        user_id: user!.id,
-        nombre_paciente: "Nuevo Paciente",
-        dias: 14,
-        tiempos_comida: ["Desayuno", "Colación AM", "Comida", "Colación PM", "Cena"],
-      })
-      .select()
-      .single();
-
+    if (!user) return;
+    const { data, error } = await createMenuPlan(user.id);
     if (error) {
       toast.error("Error al crear plan");
     } else {
@@ -68,42 +60,12 @@ export default function Menus() {
   };
 
   const createFromTemplate = async (template: PlanMenu) => {
-    const { data: newPlan, error } = await supabase
-      .from("planes_menu")
-      .insert({
-        user_id: user!.id,
-        nombre_paciente: "Nuevo Paciente",
-        dias: template.dias,
-        tiempos_comida: template.tiempos_comida,
-        pautas_extra: template.pautas_extra,
-        generalidades: (template as any).generalidades,
-        snacks_colaciones: (template as any).snacks_colaciones,
-        recomendaciones: (template as any).recomendaciones,
-        mensaje_agradecimiento: (template as any).mensaje_agradecimiento,
-        estilo_pdf: (template as any).estilo_pdf,
-      } as any)
-      .select()
-      .single();
-
+    if (!user) return;
+    const { data: newPlan, error } = await createMenuPlanFromTemplate(template, user.id);
     if (error || !newPlan) {
       toast.error("Error al crear plan desde plantilla");
       return;
     }
-
-    const { data: items } = await supabase
-      .from("plan_items")
-      .select("*")
-      .eq("plan_id", template.id);
-
-    if (items && items.length > 0) {
-      await supabase.from("plan_items").insert(
-        items.map(({ id, created_at, ...item }) => ({
-          ...item,
-          plan_id: newPlan.id,
-        }))
-      );
-    }
-
     toast.success("Plan creado desde plantilla");
     navigate(`/plan/${newPlan.id}`);
   };

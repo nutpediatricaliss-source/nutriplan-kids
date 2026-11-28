@@ -50,3 +50,8 @@
 - [x] Move the existing plans/templates tab unchanged to /menus and leave Dashboard as agenda only.
 - [x] Add active Menus navigation, update creator returns, and redirect the old menu tab URL.
 - [x] Verify plan/template creation, editing, duplication, import, use, downloads, deletion, navigation and compilation; commit.
+
+# Complete Dashboard agenda
+- [x] Reuse patient, plan, template and appointment flows in compact Dashboard shortcuts.
+- [x] Add independently loaded today/week counters and tested pending-follow-up rules with WhatsApp links.
+- [x] Stack upcoming and pending panels beside the unchanged calendar and verify desktop/mobile flows; commit.
