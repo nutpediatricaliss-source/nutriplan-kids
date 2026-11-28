@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import AppLayout from "@/components/AppLayout";
 import Auth from "@/pages/Auth";
 import Dashboard from "@/pages/Dashboard";
+import Menus from "@/pages/Menus";
 import Recetas from "@/pages/Recetas";
 import Alimentos from "@/pages/Alimentos";
 import PlanCreator from "@/pages/PlanCreator";
@@ -34,6 +35,7 @@ function ProtectedRoutes() {
     <AppLayout>
       <Routes>
         <Route path="/" element={<Dashboard />} />
+        <Route path="/menus" element={<Menus />} />
         <Route path="/recetas" element={<Recetas />} />
         <Route path="/pacientes" element={<Pacientes />} />
         <Route path="/pacientes/:id" element={<PacienteDetalle />} />

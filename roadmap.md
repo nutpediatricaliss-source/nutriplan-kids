@@ -45,3 +45,8 @@
 # PDF page orientation
 - [x] Set A4 orientation explicitly on every added page while preserving all layouts and content.
 - [x] Test consecutive landscape menu pages, optional sections, and unchanged portrait output; commit.
+
+# Dedicated menus screen
+- [x] Move the existing plans/templates tab unchanged to /menus and leave Dashboard as agenda only.
+- [x] Add active Menus navigation, update creator returns, and redirect the old menu tab URL.
+- [x] Verify plan/template creation, editing, duplication, import, use, downloads, deletion, navigation and compilation; commit.

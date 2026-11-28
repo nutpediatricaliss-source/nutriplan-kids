@@ -6,6 +6,7 @@ import { LogOut } from "lucide-react";
 
 const navItems = [
   { to: "/", label: "Dashboard" },
+  { to: "/menus", label: "Menús" },
   { to: "/recetas", label: "Recetas" },
   { to: "/pacientes", label: "Pacientes" },
   { to: "/alimentos", label: "Alimentos" },
@@ -31,13 +32,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   to={to}
                   className={cn(
                     "relative px-4 py-2 text-sm font-medium transition-colors rounded-lg",
-                    location.pathname === to
+                    (location.pathname === to || (to === "/menus" && location.pathname.startsWith("/plan/")))
                       ? "bg-primary/10 text-primary"
                       : "text-muted-foreground hover:text-foreground hover:bg-accent"
                   )}
                 >
                   {label}
-                  {location.pathname === to && (
+                  {(location.pathname === to || (to === "/menus" && location.pathname.startsWith("/plan/"))) && (
                     <span className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-primary" />
                   )}
                 </Link>

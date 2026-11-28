@@ -338,7 +338,7 @@ export default function PlanCreator() {
 
     if (planRes.error || !planRes.data) {
       toast.error("Plan no encontrado");
-      navigate("/");
+      navigate("/menus");
       return;
     }
 
@@ -509,7 +509,7 @@ export default function PlanCreator() {
     setTemplateDirty(false);
     setSaving(false);
     toast.success("Plantilla actualizada correctamente");
-    navigate("/");
+    navigate("/menus");
   };
 
   const saveAsTemplate = async () => {
@@ -925,7 +925,7 @@ export default function PlanCreator() {
   const handleBack = () => {
     if (isTemplate && templateDirtyRef.current && !window.confirm(leaveMessage)) return;
     templateDirtyRef.current = false;
-    navigate("/");
+    navigate("/menus");
   };
 
   useEffect(() => {
