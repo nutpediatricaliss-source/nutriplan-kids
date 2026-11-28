@@ -469,7 +469,7 @@ export default function Menus() {
       </div>
 
       {/* Templates Section */}
-      <div className="templates-panel space-y-5">
+      <div className="space-y-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h2 className="template-title text-xl font-bold tracking-tight flex items-center gap-2">
