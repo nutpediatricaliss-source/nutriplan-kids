@@ -8,14 +8,29 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    --support-sage: 98.82352941 33.33333333% 90.00000000%;
+    --support-sage-foreground: 104.21052632 21.59090909% 34.50980392%;
+    --support-blue: 207.00000000 41.66666667% 90.58823529%;
+    --support-blue-foreground: 210.52631579 28.93401015% 38.62745098%;
+    --support-rose: 10.00000000 62.50000000% 90.58823529%;
+    --support-rose-foreground: 9.09090909 44.00000000% 44.11764706%;
+    --support-butter: 44.70588235 76.11940299% 86.86274510%;
+    --support-butter-foreground: 40.43478261 60.52631579% 29.80392157%;
+    --support-peach: 32.00000000 91.83673469% 90.39215686%;
+    --support-peach-foreground: 29.68421053 52.48618785% 35.49019608%;
+    --support-sand: 37.50000000 36.36363636% 91.37254902%;
+    --support-sand-foreground: 30.00000000 9.90990991% 43.52941176%;
+    --support-intolerance-foreground: 31.76470588 79.06976744% 33.72549020%;
+    --support-completed-foreground: 0 0% 40%;
+
     --background: 40 33% 98%;
-    --foreground: 30 10% 15%;
+    --foreground: 26.66666667 18.36734694% 19.21568627%;
 
     --card: 0 0% 100%;
-    --card-foreground: 30 10% 15%;
+    --card-foreground: 26.66666667 18.36734694% 19.21568627%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 30 10% 15%;
+    --popover-foreground: 26.66666667 18.36734694% 19.21568627%;
 
     --primary: 37 50% 48%;
     --primary-foreground: 0 0% 100%;
@@ -129,6 +144,55 @@ All colors MUST be HSL.
 @layer components {
   .mark-allergen-name { color: hsl(var(--mark-allergen)); }
   .mark-blw-name { color: hsl(var(--mark-blw)); }
+
+  .patient-stripe { position: relative; }
+  .patient-stripe::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: inherit;
+    background: hsl(var(--stripe-color));
+    pointer-events: none;
+  }
+  .stripe-gold { --stripe-color: var(--primary); }
+  .support-sand.support-completed, .support-sand.support-completed:hover { color: hsl(var(--support-completed-foreground)); }
+  .support-intolerance.support-intolerance { background: hsl(var(--support-peach)); color: hsl(var(--support-intolerance-foreground)); border-color: hsl(var(--support-intolerance-foreground) / 0.3); }
+  .preference-like.preference-like { border-color: hsl(var(--support-sage-foreground) / 0.6); }
+  .preference-dislike.preference-dislike { border-color: hsl(var(--support-rose-foreground) / 0.6); }
+  .support-sage.support-sage { background-color: hsl(var(--support-sage)); color: hsl(var(--support-sage-foreground)); border-color: hsl(var(--support-sage-foreground) / 0.25); }
+  .support-sage:hover { background-color: hsl(var(--support-sage)); color: hsl(var(--support-sage-foreground)); }
+  .stripe-sage { --stripe-color: var(--support-sage); }
+  .meal-sage.meal-sage { background-color: hsl(var(--support-sage) / 0.35); border-color: hsl(var(--support-sage)); }
+  .meal-sage .meal-title { color: hsl(var(--support-sage-foreground)); }
+  .support-blue.support-blue { background-color: hsl(var(--support-blue)); color: hsl(var(--support-blue-foreground)); border-color: hsl(var(--support-blue-foreground) / 0.25); }
+  .support-blue:hover { background-color: hsl(var(--support-blue)); color: hsl(var(--support-blue-foreground)); }
+  .stripe-blue { --stripe-color: var(--support-blue); }
+  .meal-blue.meal-blue { background-color: hsl(var(--support-blue) / 0.35); border-color: hsl(var(--support-blue)); }
+  .meal-blue .meal-title { color: hsl(var(--support-blue-foreground)); }
+  .support-rose.support-rose { background-color: hsl(var(--support-rose)); color: hsl(var(--support-rose-foreground)); border-color: hsl(var(--support-rose-foreground) / 0.25); }
+  .support-rose:hover { background-color: hsl(var(--support-rose)); color: hsl(var(--support-rose-foreground)); }
+  .stripe-rose { --stripe-color: var(--support-rose); }
+  .meal-rose { background-color: hsl(var(--support-rose) / 0.35); border-color: hsl(var(--support-rose)); }
+  .meal-rose .meal-title { color: hsl(var(--support-rose-foreground)); }
+  .support-butter.support-butter { background-color: hsl(var(--support-butter)); color: hsl(var(--support-butter-foreground)); border-color: hsl(var(--support-butter-foreground) / 0.25); }
+  .support-butter:hover { background-color: hsl(var(--support-butter)); color: hsl(var(--support-butter-foreground)); }
+  .stripe-butter { --stripe-color: var(--support-butter); }
+  .meal-butter.meal-butter { background-color: hsl(var(--support-butter) / 0.35); border-color: hsl(var(--support-butter)); }
+  .meal-butter .meal-title { color: hsl(var(--support-butter-foreground)); }
+  .support-peach.support-peach { background-color: hsl(var(--support-peach)); color: hsl(var(--support-peach-foreground)); border-color: hsl(var(--support-peach-foreground) / 0.25); }
+  .support-peach:hover { background-color: hsl(var(--support-peach)); color: hsl(var(--support-peach-foreground)); }
+  .stripe-peach { --stripe-color: var(--support-peach); }
+  .meal-peach.meal-peach { background-color: hsl(var(--support-peach) / 0.35); border-color: hsl(var(--support-peach)); }
+  .meal-peach .meal-title { color: hsl(var(--support-peach-foreground)); }
+  .support-sand.support-sand { background-color: hsl(var(--support-sand)); color: hsl(var(--support-sand-foreground)); border-color: hsl(var(--support-sand-foreground) / 0.25); }
+  .support-sand:hover { background-color: hsl(var(--support-sand)); color: hsl(var(--support-sand-foreground)); }
+  .stripe-sand { --stripe-color: var(--support-sand); }
+  .meal-sand.meal-sand { background-color: hsl(var(--support-sand) / 0.35); border-color: hsl(var(--support-sand)); }
+  .meal-sand .meal-title { color: hsl(var(--support-sand-foreground)); }
+
   .item-mark-control {
     width: 12px;
     height: 12px;

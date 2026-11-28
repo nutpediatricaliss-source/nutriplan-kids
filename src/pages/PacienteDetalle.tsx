@@ -319,7 +319,7 @@ export default function PacienteDetalle() {
       <PatientHistoryCards key={paciente.id} patient={paciente}
         onSaved={(patch) => setPaciente((current) => current ? { ...current, ...patch } : current)}
         generalCard={
-      <Card className="flex h-full flex-col rounded-2xl">
+      <Card className="patient-stripe stripe-gold flex h-full flex-col rounded-2xl">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 px-4 py-3">
           <CardTitle className="text-base">Datos generales</CardTitle>
           <Button onClick={guardarPaciente} disabled={savingPaciente} size="sm" className="h-8 rounded-xl"><Save className="mr-1.5 h-3.5 w-3.5" />Guardar cambios</Button>
@@ -366,7 +366,7 @@ export default function PacienteDetalle() {
           <div className="grid flex-1 gap-2 sm:grid-cols-2">
             <div className="min-w-0 space-y-1">
               <Label className="text-xs" htmlFor="paciente-diagnosticos">Diagnóstico</Label>
-              <TagsInput id="paciente-diagnosticos" value={paciente.diagnosticos} suggestions={suggestions}
+              <TagsInput id="paciente-diagnosticos" badgeClassName="support-butter" value={paciente.diagnosticos} suggestions={suggestions}
                 onChange={(diagnosticos) => setPaciente((current) => current ? { ...current, diagnosticos } : current)} />
               {suggestionsError && <p className="text-sm text-destructive">No se pudieron cargar las sugerencias.</p>}
             </div>
@@ -394,7 +394,7 @@ export default function PacienteDetalle() {
 
       <PatientMenuPlans patientId={paciente.id} onCreate={crearPlan} />
 
-      <Card className="rounded-2xl">
+      <Card className="patient-stripe stripe-sand rounded-2xl">
         <CardHeader>
           <CardTitle className="text-lg">Historial de consultas</CardTitle>
         </CardHeader>

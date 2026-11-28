@@ -22,12 +22,9 @@ import { normalizeTag } from "@/lib/diagnosisTags";
 import { appointmentTypes } from "@/lib/appointments";
 import { agendaEvents, calendarDays, ecuadorToday, formatAgendaDay, shiftDay, shiftMonth, upcomingAgenda, type AgendaEvent, type AgendaPatient } from "@/lib/agenda";
 import { cn } from "@/lib/utils";
+import { appointmentAccent } from "@/lib/supportColors";
 
-const eventStyle = (event: AgendaEvent) => {
-  if (event.state === "cancelada") return "bg-muted text-muted-foreground line-through opacity-60";
-  if (event.kind === "consultation" || event.state !== "programada") return "bg-muted text-muted-foreground";
-  return ({ consulta_inicial: "bg-primary text-primary-foreground", seguimiento: "bg-primary/15 text-primary", control: "bg-secondary text-secondary-foreground", otra: "bg-accent text-accent-foreground" } as Record<string, string>)[event.type] ?? "bg-primary/15 text-primary";
-};
+const eventStyle = (event: AgendaEvent) => appointmentAccent(event.type, event.state, event.kind === "consultation");
 const eventType = (event: AgendaEvent) => event.kind === "consultation" ? "Consulta realizada" : appointmentTypes[event.type as keyof typeof appointmentTypes];
 
 export default function DashboardAgenda() {
@@ -84,8 +81,8 @@ export default function DashboardAgenda() {
       <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setTemplatesOpen(true)}><BookmarkCheck className="mr-1.5 h-4 w-4" />Usar plantilla</Button>
       <Button size="sm" className="rounded-xl" onClick={openPicker}><CalendarPlus className="mr-1.5 h-4 w-4" />Agendar cita</Button>
       <div className="flex flex-wrap gap-2 sm:ml-auto">
-        {[{ label: "Citas hoy", value: counter(followUpCounts.today) }, { label: "Esta semana", value: counter(followUpCounts.thisWeek) }, { label: "Pendientes de agendar", value: counter(pending.length) }].map((item) => <div key={item.label} className="rounded-xl border bg-card px-3 py-1.5 text-xs">
-          <span className="text-muted-foreground">{item.label}</span><span className="ml-2 text-base font-semibold text-primary">{item.value}</span>
+        {[{ label: "Citas hoy", value: counter(followUpCounts.today), accent: "support-sage" }, { label: "Esta semana", value: counter(followUpCounts.thisWeek), accent: "support-blue" }, { label: "Pendientes de agendar", value: counter(pending.length), accent: "support-rose" }].map((item) => <div key={item.label} className={cn("rounded-xl border px-3 py-1.5 text-xs", item.accent)}>
+          <span>{item.label}</span><span className="ml-2 text-base font-semibold">{item.value}</span>
         </div>)}
       </div>
     </div>
@@ -129,14 +126,14 @@ export default function DashboardAgenda() {
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
             {Object.entries(appointmentTypes).map(([type, label]) => <span key={type} className="flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded-full", eventStyle({ state: "programada", type, kind: "appointment" } as AgendaEvent))} />{label}</span>)}
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/50" />Consultas realizadas</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full support-sand" />Consultas realizadas</span>
           </div>
         </div>
         <aside className="min-w-0 space-y-5 lg:pt-11">
           <Card className="rounded-2xl"><CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><CalendarDays className="h-4 w-4 text-primary" />Hoy y próximos 7 días</CardTitle></CardHeader>
             <CardContent className="space-y-1">
               {upcoming.length ? upcoming.map((event) => <Button key={event.id} asChild variant="ghost" className="h-auto w-full justify-start whitespace-normal px-0 py-3 text-left font-normal">
-                <Link to={`/pacientes/${event.patientId}`}><span className="block min-w-0 space-y-1"><span className="block text-xs text-primary">{formatAgendaDay(event.date, { weekday: "short", day: "numeric", month: "short" })} · {event.time?.slice(0, 5) ?? "Sin hora"}</span><span className="block break-words font-medium">{event.name}</span><span className="block break-words text-xs text-muted-foreground">{eventType(event)}{event.place ? ` · ${event.place}` : ""}</span></span></Link>
+                <Link to={`/pacientes/${event.patientId}`}><span className="block min-w-0 space-y-1"><span className="block text-xs text-primary">{formatAgendaDay(event.date, { weekday: "short", day: "numeric", month: "short" })} · {event.time?.slice(0, 5) ?? "Sin hora"}</span><span className="block break-words font-medium">{event.name}</span><span className={cn("block break-words rounded-sm text-xs", eventStyle(event))}>{eventType(event)}{event.place ? ` · ${event.place}` : ""}</span></span></Link>
               </Button>) : <p className="py-3 text-sm text-muted-foreground">No hay citas programadas estos días.</p>}
             </CardContent>
           </Card>

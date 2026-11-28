@@ -3,6 +3,7 @@ import GoalBar from "@/components/GoalBar";
 import PlanPatientSelector from "@/components/PlanPatientSelector";
 import ItemMarkControls from "@/components/ItemMarkControls";
 import { itemMarkClass, normalizeItemMark } from "@/lib/itemMarks";
+import { mealAccent } from "@/lib/supportColors";
 import PlanPatientSummary, { PatientAlertBadge } from "@/components/PlanPatientSummary";
 import { usePlanSafetyPatient } from "@/hooks/usePlanSafetyPatient";
 import { patientPlanAlerts, patientAlertText } from "@/lib/patientSafety";
@@ -1377,10 +1378,10 @@ export default function PlanCreator() {
                 (i) => i.dia === currentDay && i.tiempo_comida === tiempo
               );
               return (
-                <Card key={tiempo} className="border-peach/60 bg-peach/20">
+                <Card key={tiempo} className={mealAccent(tiempo)}>
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-sm font-semibold text-peach-foreground">{tiempo}</CardTitle>
+                      <CardTitle className="meal-title text-sm font-semibold">{tiempo}</CardTitle>
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => addCustomItem(tiempo)}

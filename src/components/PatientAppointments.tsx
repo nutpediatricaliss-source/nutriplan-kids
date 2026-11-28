@@ -115,7 +115,7 @@ export default function PatientAppointments({ patientId, patientName, appointmen
   );
 
   return <>
-    {!formOnly && <Card className="rounded-2xl">
+    {!formOnly && <Card className="patient-stripe stripe-peach rounded-2xl">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 px-4 py-3">
         <CardTitle className="text-base">Citas</CardTitle>
         <Button size="sm" onClick={() => { setEditing(null); onDialogChange(true); }} className="h-8 rounded-xl"><CalendarPlus className="mr-1.5 h-3.5 w-3.5" />Agendar cita</Button>

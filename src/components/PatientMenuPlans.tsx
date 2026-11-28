@@ -46,7 +46,7 @@ export default function PatientMenuPlans({ patientId, onCreate }: { patientId: s
     setBusy(false);
   };
   const date = (value: string) => new Date(value).toLocaleDateString("es-EC", { timeZone: "America/Guayaquil" });
-  return <Card className="rounded-2xl">
+  return <Card className="patient-stripe stripe-butter rounded-2xl">
     <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 px-4 py-3">
       <CardTitle className="text-lg">Planes de menú</CardTitle>
       <Button variant="outline" size="sm" onClick={onCreate}><Plus className="mr-1 h-4 w-4" />Crear plan de menú</Button>

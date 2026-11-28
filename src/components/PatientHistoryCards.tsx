@@ -76,7 +76,7 @@ export default function PatientHistoryCards({ patient, onSaved, generalCard }: {
   return <>
     <div className="grid items-stretch gap-3 lg:grid-cols-2">
     {generalCard}
-    <Card className="flex h-full flex-col rounded-2xl">
+    <Card className="patient-stripe stripe-blue flex h-full flex-col rounded-2xl">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 px-4 py-3"><CardTitle className="text-base">Contacto y facturación</CardTitle>
         <Button form="patient-contact-form" type="submit" size="sm" disabled={savingContact} className="h-8 rounded-xl"><Save className="mr-1.5 h-3.5 w-3.5" />Guardar cambios</Button>
       </CardHeader>
@@ -114,7 +114,7 @@ export default function PatientHistoryCards({ patient, onSaved, generalCard }: {
       </CardContent>
     </Card>
     </div>
-    <Card className="rounded-2xl">
+    <Card className="patient-stripe stripe-sage rounded-2xl">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 px-4 py-3"><CardTitle className="text-base">Historia clínica</CardTitle>
         <Button form="patient-history-form" type="submit" size="sm" disabled={savingHistory} className="h-8 rounded-xl"><Save className="mr-1.5 h-3.5 w-3.5" />Guardar cambios</Button>
       </CardHeader>
@@ -141,7 +141,7 @@ export default function PatientHistoryCards({ patient, onSaved, generalCard }: {
           <div className="grid gap-2 sm:grid-cols-2">
             {tagFields.map(([field, label]) => <div key={field} className="min-w-0 space-y-1">
               <Label className="text-xs" htmlFor={field}>{label}</Label>
-              <TagsInput id={field} label={label} value={history[field]} suggestions={suggestions[field]}
+              <TagsInput id={field} label={label} value={history[field]} suggestions={suggestions[field]} badgeClassName={field === "alergias" ? "support-rose" : "support-intolerance"}
                 onChange={(tags) => setHistory((current) => ({ ...current, [field]: tags }))} />
             </div>)}
           </div>
@@ -149,7 +149,7 @@ export default function PatientHistoryCards({ patient, onSaved, generalCard }: {
           <div className="grid items-start gap-2 sm:grid-cols-2">
             {preferenceFields.map(([field, label]) => <div key={field} className="min-w-0 space-y-1">
               <Label className="text-xs" htmlFor={field}>{label}</Label>
-              <PatientGrowingTextarea id={field} rows={2} value={history[field]} onChange={(event) => setHistory({ ...history, [field]: event.target.value })} />
+              <PatientGrowingTextarea id={field} rows={2} className={field === "alimentos_gustan_texto" ? "preference-like" : "preference-dislike"} value={history[field]} onChange={(event) => setHistory({ ...history, [field]: event.target.value })} />
             </div>)}
           </div>
         </form>

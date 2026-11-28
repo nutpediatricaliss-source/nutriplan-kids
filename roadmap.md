@@ -55,3 +55,7 @@
 - [x] Reuse patient, plan, template and appointment flows in compact Dashboard shortcuts.
 - [x] Add independently loaded today/week counters and tested pending-follow-up rules with WhatsApp links.
 - [x] Stack upcoming and pending panels beside the unchanged calendar and verify desktop/mobile flows; commit.
+
+# Supporting pastel accents
+- [x] Apply reusable palette to agenda, meal cards and patient record without layout or behavior changes.
+- [x] Verify readability, signed-in screens and compilation; commit.
