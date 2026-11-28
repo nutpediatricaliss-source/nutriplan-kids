@@ -1,8 +1,12 @@
 // Presentation only: never used in appointment state or nutritional calculations.
 export function appointmentAccent(type: string, state: string, consultation = false) {
-  if (state === "cancelada") return "support-rose line-through";
-  if (consultation || state !== "programada") return "support-sand support-completed";
-  return ({ consulta_inicial: "bg-primary text-primary-foreground", seguimiento: "support-sage", control: "support-blue", otra: "support-sand" } as Record<string, string>)[type] ?? "support-sand";
+  const typeClass = appointmentTypeAccent(type);
+  if (consultation || state === "realizada") return `${typeClass} agenda-event agenda-completed`;
+  return `${typeClass} agenda-event${state === "cancelada" ? " agenda-cancelled" : ""}`;
+}
+
+export function appointmentTypeAccent(type: string) {
+  return ({ consulta_inicial: "agenda-type-initial", seguimiento: "agenda-type-followup", control: "agenda-type-control", otra: "agenda-type-other" } as Record<string, string>)[type] ?? "agenda-type-other";
 }
 
 export function mealAccent(name: string) {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BookmarkCheck, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, FilePlus2, Loader2, MapPin, UserPlus } from "lucide-react";
+import { BookmarkCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, FilePlus2, Loader2, MapPin, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +22,7 @@ import { normalizeTag } from "@/lib/diagnosisTags";
 import { appointmentTypes } from "@/lib/appointments";
 import { agendaEvents, calendarDays, ecuadorToday, formatAgendaDay, shiftDay, shiftMonth, upcomingAgenda, type AgendaEvent, type AgendaPatient } from "@/lib/agenda";
 import { cn } from "@/lib/utils";
-import { appointmentAccent } from "@/lib/supportColors";
+import { appointmentAccent, appointmentTypeAccent } from "@/lib/supportColors";
 
 const eventStyle = (event: AgendaEvent) => appointmentAccent(event.type, event.state, event.kind === "consultation");
 const eventType = (event: AgendaEvent) => event.kind === "consultation" ? "Consulta realizada" : appointmentTypes[event.type as keyof typeof appointmentTypes];
@@ -70,6 +70,7 @@ export default function DashboardAgenda() {
   const eventLink = (event: AgendaEvent, compact = false) => <Button key={event.id} asChild variant="ghost"
     className={cn("h-auto min-h-6 w-full justify-start rounded-md px-1.5 py-1 text-left text-xs font-normal", eventStyle(event))}>
     <Link to={`/pacientes/${event.patientId}`} title={`${event.time?.slice(0, 5) ?? "Sin hora"} · ${event.name} · ${eventType(event)}`}>
+      {(event.kind === "consultation" || event.state === "realizada") && <Check className="h-3 w-3 shrink-0" aria-label="Realizada" />}
       <span className={compact ? "block w-full truncate" : "block w-full whitespace-normal break-words"}>{event.time ? `${event.time.slice(0, 5)} ` : ""}{event.name}</span>
     </Link>
   </Button>;
@@ -81,8 +82,8 @@ export default function DashboardAgenda() {
       <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setTemplatesOpen(true)}><BookmarkCheck className="mr-1.5 h-4 w-4" />Usar plantilla</Button>
       <Button size="sm" className="rounded-xl" onClick={openPicker}><CalendarPlus className="mr-1.5 h-4 w-4" />Agendar cita</Button>
       <div className="flex flex-wrap gap-2 sm:ml-auto">
-        {[{ label: "Citas hoy", value: counter(followUpCounts.today), accent: "support-sage" }, { label: "Esta semana", value: counter(followUpCounts.thisWeek), accent: "support-blue" }, { label: "Pendientes de agendar", value: counter(pending.length), accent: "support-rose" }].map((item) => <div key={item.label} className={cn("rounded-xl border px-3 py-1.5 text-xs", item.accent)}>
-          <span>{item.label}</span><span className="ml-2 text-base font-semibold">{item.value}</span>
+        {[{ label: "Citas hoy", value: counter(followUpCounts.today), accent: "agenda-type-followup" }, { label: "Esta semana", value: counter(followUpCounts.thisWeek), accent: "agenda-type-control" }, { label: "Pendientes de agendar", value: counter(pending.length), accent: "agenda-type-initial" }].map((item) => <div key={item.label} className={cn("agenda-counter rounded-xl border px-3 py-1.5 text-xs", item.accent)}>
+          <span className="agenda-dot mr-1.5 inline-block h-2 w-2 rounded-full" aria-hidden="true" /><span>{item.label}</span><span className="ml-2 text-base font-semibold">{item.value}</span>
         </div>)}
       </div>
     </div>
@@ -107,13 +108,13 @@ export default function DashboardAgenda() {
           {query.isLoading && <p className="mb-2 text-sm text-muted-foreground">Cargando agenda…</p>}
           <div className="overflow-x-auto rounded-2xl border bg-card">
             <div className={cn(mode === "week" && "min-w-[700px]")}>
-              <div className="grid grid-cols-7 border-b bg-secondary/60">{["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => <div key={day} className="py-2 text-center text-xs font-semibold text-muted-foreground">{day}</div>)}</div>
+              <div className="agenda-weekdays grid grid-cols-7 border-b">{["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => <div key={day} className="py-2 text-center text-xs font-semibold">{day}</div>)}</div>
               <div className="grid grid-cols-7">
-                {days.map((day) => {
+                {days.map((day, index) => {
                   const rows = events.filter((event) => event.date === day);
                   const shown = mode === "month" ? rows.slice(0, 3) : rows;
                   const outside = mode === "month" && day.slice(0, 7) !== anchor.slice(0, 7);
-                  return <div key={day} onClick={(event) => { if (!(event.target as HTMLElement).closest("a,button")) setSelectedDay(day); }} className={cn("min-w-0 cursor-pointer border-b border-r p-1 sm:p-2", mode === "month" ? "min-h-28 sm:min-h-36" : "min-h-80", outside && "bg-muted/40", day === today && "bg-primary/5")}>
+                  return <div key={day} onClick={(event) => { if (!(event.target as HTMLElement).closest("a,button")) setSelectedDay(day); }} className={cn("min-w-0 cursor-pointer border-b border-r p-1 sm:p-2", mode === "month" ? "min-h-28 sm:min-h-36" : "min-h-80", outside && "bg-muted/40", index % 7 >= 5 && "agenda-weekend", day === today && "agenda-today")}>
                     <Button variant="ghost" size="sm" aria-label={`Ver citas del ${day}`} onClick={() => setSelectedDay(day)} className={cn("mb-1 h-7 w-full justify-start px-1 text-xs", day === today && "font-bold text-primary", outside && "text-muted-foreground")}>
                       {Number(day.slice(8))}{day === today && <span className="ml-1 hidden sm:inline">· Hoy</span>}
                     </Button>
@@ -125,15 +126,15 @@ export default function DashboardAgenda() {
             </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
-            {Object.entries(appointmentTypes).map(([type, label]) => <span key={type} className="flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded-full", eventStyle({ state: "programada", type, kind: "appointment" } as AgendaEvent))} />{label}</span>)}
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full support-sand" />Consultas realizadas</span>
+            {Object.entries(appointmentTypes).map(([type, label]) => <span key={type} className="flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded-full", "agenda-dot", appointmentTypeAccent(type))} />{label}</span>)}
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full agenda-completed-dot" />Consultas realizadas</span>
           </div>
         </div>
         <aside className="min-w-0 space-y-5 lg:pt-11">
           <Card className="rounded-2xl"><CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><CalendarDays className="h-4 w-4 text-primary" />Hoy y próximos 7 días</CardTitle></CardHeader>
             <CardContent className="space-y-1">
-              {upcoming.length ? upcoming.map((event) => <Button key={event.id} asChild variant="ghost" className="h-auto w-full justify-start whitespace-normal px-0 py-3 text-left font-normal">
-                <Link to={`/pacientes/${event.patientId}`}><span className="block min-w-0 space-y-1"><span className="block text-xs text-primary">{formatAgendaDay(event.date, { weekday: "short", day: "numeric", month: "short" })} · {event.time?.slice(0, 5) ?? "Sin hora"}</span><span className="block break-words font-medium">{event.name}</span><span className={cn("block break-words rounded-sm text-xs", eventStyle(event))}>{eventType(event)}{event.place ? ` · ${event.place}` : ""}</span></span></Link>
+              {upcoming.length ? upcoming.map((event) => <Button key={event.id} asChild variant="ghost" className={cn("h-auto w-full justify-start whitespace-normal px-0 py-3 text-left font-normal", appointmentTypeAccent(event.type))}>
+                <Link to={`/pacientes/${event.patientId}`}><span className="agenda-dot h-2 w-2 shrink-0 rounded-full" aria-hidden="true" /><span className="block min-w-0 space-y-1"><span className="block text-xs text-primary">{formatAgendaDay(event.date, { weekday: "short", day: "numeric", month: "short" })} · {event.time?.slice(0, 5) ?? "Sin hora"}</span><span className="block break-words font-medium">{event.name}</span><span className={cn("block break-words rounded-sm text-xs", eventStyle(event))}>{eventType(event)}{event.place ? ` · ${event.place}` : ""}</span></span></Link>
               </Button>) : <p className="py-3 text-sm text-muted-foreground">No hay citas programadas estos días.</p>}
             </CardContent>
           </Card>

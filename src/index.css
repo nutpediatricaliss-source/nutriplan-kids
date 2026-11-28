@@ -8,6 +8,31 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    --accent-ui-surface: 0.00000000 0.00000000% 100.00000000%;
+    --accent-ui-sage: 98.82352941 33.33333333% 90.00000000%;
+    --accent-ui-sage-text: 109.09090909 22.44897959% 28.82352941%;
+    --accent-ui-sage-strong: 110.45454545 17.46031746% 49.41176471%;
+    --accent-ui-blue: 207.00000000 41.66666667% 90.58823529%;
+    --accent-ui-blue-text: 209.45454545 34.59119497% 31.17647059%;
+    --accent-ui-blue-strong: 207.94520548 29.55465587% 51.56862745%;
+    --accent-ui-butter: 44.70588235 76.11940299% 86.86274510%;
+    --accent-ui-butter-text: 40.43478261 60.52631579% 29.80392157%;
+    --accent-ui-gold: 36.77419355 50.81967213% 47.84313725%;
+    --accent-ui-peach: 32.00000000 91.83673469% 90.39215686%;
+    --accent-ui-peach-text: 29.68421053 52.48618785% 35.49019608%;
+    --accent-ui-sand: 37.14285714 39.62264151% 89.60784314%;
+    --accent-ui-sand-text: 36.00000000 18.98734177% 30.98039216%;
+    --accent-ui-sand-strong: 38.07692308 23.00884956% 55.68627451%;
+    --accent-ui-completed: 37.50000000 15.38461538% 89.80392157%;
+    --accent-ui-completed-text: 36.92307692 7.34463277% 34.70588235%;
+    --accent-ui-weekend: 40.00000000 65.21739130% 95.49019608%;
+    --accent-ui-allergy: 10.00000000 62.50000000% 90.58823529%;
+    --accent-ui-allergy-text: 8.27586207 46.03174603% 37.05882353%;
+    --accent-ui-intolerance: 31.76470588 86.44067797% 88.43137255%;
+    --accent-ui-intolerance-text: 36.00000000 76.92307692% 30.58823529%;
+    --accent-ui-dislike-border: 8.57142857 45.32374101% 72.74509804%;
+    --accent-ui-templates: 96.00000000 31.25000000% 93.72549020%;
+    --accent-ui-templates-border: 102.50000000 27.90697674% 83.13725490%;
     --support-sage: 98.82352941 33.33333333% 90.00000000%;
     --support-sage-foreground: 104.21052632 21.59090909% 34.50980392%;
     --support-blue: 207.00000000 41.66666667% 90.58823529%;
@@ -142,6 +167,44 @@ All colors MUST be HSL.
 }
 
 @layer components {
+
+  /* Isolated presentation palette: no effect on meal cards or PDF. */
+  .agenda-type-initial { --event-bg: var(--accent-ui-gold); --event-fg: var(--accent-ui-surface); --event-strong: var(--accent-ui-gold); }
+  .agenda-type-followup { --event-bg: var(--accent-ui-sage); --event-fg: var(--accent-ui-sage-text); --event-strong: var(--accent-ui-sage-strong); }
+  .agenda-type-control { --event-bg: var(--accent-ui-blue); --event-fg: var(--accent-ui-blue-text); --event-strong: var(--accent-ui-blue-strong); }
+  .agenda-type-other { --event-bg: var(--accent-ui-sand); --event-fg: var(--accent-ui-sand-text); --event-strong: var(--accent-ui-sand-strong); }
+  .agenda-event.agenda-event, .agenda-event:hover {
+    background: hsl(var(--event-bg)); color: hsl(var(--event-fg));
+    border-left: 3px solid hsl(var(--event-strong));
+    border-top-left-radius: 0; border-bottom-left-radius: 0;
+  }
+  .agenda-event.agenda-completed { --event-bg: var(--accent-ui-completed); --event-fg: var(--accent-ui-completed-text); border-left-color: transparent; }
+  .agenda-cancelled { opacity: 0.55; text-decoration: line-through; }
+  .agenda-dot { background: hsl(var(--event-strong)); }
+  .agenda-completed-dot { background: hsl(var(--accent-ui-completed-text)); }
+  .agenda-counter { background: hsl(var(--accent-ui-surface)); }
+  .agenda-weekdays { background: hsl(var(--accent-ui-butter)); color: hsl(var(--accent-ui-butter-text)); }
+  .agenda-weekend.agenda-weekend { background: hsl(var(--accent-ui-weekend)); }
+  .agenda-today.agenda-today { background: hsl(var(--accent-ui-peach)); box-shadow: inset 0 0 0 1px hsl(var(--accent-ui-gold)); }
+  .patient-band > :first-child, .pending-band > :first-child {
+    border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+    background: hsl(var(--band-bg)); color: hsl(var(--band-fg));
+  }
+  .band-peach { --band-bg: var(--accent-ui-peach); --band-fg: var(--accent-ui-peach-text); }
+  .band-blue { --band-bg: var(--accent-ui-blue); --band-fg: var(--accent-ui-blue-text); }
+  .band-sage { --band-bg: var(--accent-ui-sage); --band-fg: var(--accent-ui-sage-text); }
+  .band-butter { --band-bg: var(--accent-ui-butter); --band-fg: var(--accent-ui-butter-text); }
+  .band-sand { --band-bg: var(--accent-ui-sand); --band-fg: var(--accent-ui-sand-text); }
+  .patient-tag-allergy.patient-tag-allergy, .patient-tag-allergy:hover { background: hsl(var(--accent-ui-allergy)); color: hsl(var(--accent-ui-allergy-text)); border-color: hsl(var(--accent-ui-allergy-text) / 0.25); }
+  .patient-tag-intolerance.patient-tag-intolerance, .patient-tag-intolerance:hover { background: hsl(var(--accent-ui-intolerance)); color: hsl(var(--accent-ui-intolerance-text)); border-color: hsl(var(--accent-ui-intolerance-text) / 0.25); }
+  .patient-preference-like.patient-preference-like { border-color: hsl(var(--accent-ui-sage-strong)); }
+  .patient-preference-dislike.patient-preference-dislike { border-color: hsl(var(--accent-ui-dislike-border)); }
+  .templates-panel { background: hsl(var(--accent-ui-templates)); outline: 1px solid hsl(var(--accent-ui-templates-border)); border-radius: var(--radius); }
+  .template-card.template-card { background: hsl(var(--card)); border-color: hsl(var(--accent-ui-templates-border)); }
+  .template-title { color: hsl(var(--accent-ui-sage-text)); }
+  .template-use.template-use, .template-use:hover { background: hsl(var(--accent-ui-sage-strong)); color: hsl(var(--accent-ui-surface)); }
+  .template-edit.template-edit, .template-edit:hover { border-color: hsl(var(--accent-ui-sage-strong)); color: hsl(var(--accent-ui-sage-text)); }
+
   .mark-allergen-name { color: hsl(var(--mark-allergen)); }
   .mark-blw-name { color: hsl(var(--mark-blw)); }
 

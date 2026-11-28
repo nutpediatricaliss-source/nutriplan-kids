@@ -313,13 +313,13 @@ export default function PacienteDetalle() {
           {edadLegible(paciente.fecha_nacimiento)} ·{" "}
           {paciente.sexo === "F" ? "Femenino" : "Masculino"}
         </p>
-        <PatientAllergies allergies={paciente.alergias} />
+        <PatientAllergies allergies={paciente.alergias} revisedPalette />
       </div>
 
       <PatientHistoryCards key={paciente.id} patient={paciente}
         onSaved={(patch) => setPaciente((current) => current ? { ...current, ...patch } : current)}
         generalCard={
-      <Card className="patient-stripe stripe-gold flex h-full flex-col rounded-2xl">
+      <Card className="patient-band band-peach flex h-full flex-col rounded-2xl">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 px-4 py-3">
           <CardTitle className="text-base">Datos generales</CardTitle>
           <Button onClick={guardarPaciente} disabled={savingPaciente} size="sm" className="h-8 rounded-xl"><Save className="mr-1.5 h-3.5 w-3.5" />Guardar cambios</Button>
@@ -394,7 +394,7 @@ export default function PacienteDetalle() {
 
       <PatientMenuPlans patientId={paciente.id} onCreate={crearPlan} />
 
-      <Card className="patient-stripe stripe-sand rounded-2xl">
+      <Card className="patient-band band-sand rounded-2xl">
         <CardHeader>
           <CardTitle className="text-lg">Historial de consultas</CardTitle>
         </CardHeader>

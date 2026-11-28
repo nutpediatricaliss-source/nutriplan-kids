@@ -59,3 +59,7 @@
 # Supporting pastel accents
 - [x] Apply reusable palette to agenda, meal cards and patient record without layout or behavior changes.
 - [x] Verify readability, signed-in screens and compilation; commit.
+
+# Revised supporting colors
+- [x] Apply isolated theme colors to agenda, patient headers/tags and template panel without changing menu editor or PDF.
+- [x] Verify signed-in views, readability and compilation; commit.

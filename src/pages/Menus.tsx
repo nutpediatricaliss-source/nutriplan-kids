@@ -362,7 +362,7 @@ export default function Menus() {
   };
 
   const PlanCard = ({ plan, isTemplate = false }: { plan: PlanMenu; isTemplate?: boolean }) => (
-    <Card className={`group rounded-2xl transition-all hover:shadow-lg ${isTemplate ? "border-lavender bg-lavender/20" : "shadow-sm"}`}>
+    <Card className={`group rounded-2xl transition-all hover:shadow-lg ${isTemplate ? "template-card" : "shadow-sm"}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="min-w-0 flex-1">
@@ -371,17 +371,17 @@ export default function Menus() {
               {plan.dias} días · {(plan.tiempos_comida as string[]).length} tiempos
             </CardDescription>
           </div>
-          {isTemplate && <BookmarkCheck className="h-4 w-4 text-lavender-foreground shrink-0" />}
+          {isTemplate && <BookmarkCheck className="h-4 w-4 template-title shrink-0" />}
         </div>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-2">
         {isTemplate ? (
           <>
-            <Button size="sm" className="flex-1 gap-1" onClick={() => createFromTemplate(plan)}>
+            <Button size="sm" className="template-use flex-1 gap-1" onClick={() => createFromTemplate(plan)}>
               <FileSymlink className="h-3.5 w-3.5" />
               Usar Plantilla
             </Button>
-            <Button asChild variant="outline" size="sm" className="gap-1">
+            <Button asChild variant="outline" size="sm" className="template-edit gap-1">
               <Link to={`/plan/${plan.id}`}>
                 <Pencil className="h-3.5 w-3.5" />
                 Editar
@@ -469,11 +469,11 @@ export default function Menus() {
       </div>
 
       {/* Templates Section */}
-      <div className="space-y-5">
+      <div className="templates-panel space-y-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h2 className="text-xl font-bold tracking-tight flex items-center gap-2">
-              <BookmarkCheck className="h-5 w-5 text-lavender-foreground" />
+            <h2 className="template-title text-xl font-bold tracking-tight flex items-center gap-2">
+              <BookmarkCheck className="h-5 w-5 template-title" />
               Mis Plantillas
             </h2>
             <p className="text-sm text-muted-foreground mt-1">Reutiliza estructuras de menú guardadas</p>

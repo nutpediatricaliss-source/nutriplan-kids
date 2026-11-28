@@ -17,7 +17,7 @@ export default function DashboardPendingPanel({ pending, days, onDaysChange, onS
   error: boolean;
   onRetry: () => void;
 }) {
-  return <Card className="rounded-2xl">
+  return <Card className="pending-band band-butter rounded-2xl">
     <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 px-4 py-3">
       <CardTitle className="text-base">Pendientes de agendar</CardTitle>
       <Select value={String(days)} onValueChange={(value) => onDaysChange(Number(value))}>
