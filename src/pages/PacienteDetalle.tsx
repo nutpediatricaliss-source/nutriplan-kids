@@ -13,6 +13,8 @@ import PatientAllergies from "@/components/PatientAllergies";
 import DietaryRecall, { DietaryRecallPreview } from "@/components/DietaryRecall";
 import PatientAppointments from "@/components/PatientAppointments";
 import PatientMenuPlans from "@/components/PatientMenuPlans";
+import PatientBiochemicals from "@/components/PatientBiochemicals";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { usePatientAppointments } from "@/hooks/usePatientAppointments";
 import { appointmentLabel, groupAppointments } from "@/lib/appointments";
 import { useDiagnosisSuggestions } from "@/hooks/useDiagnosisSuggestions";
@@ -316,6 +318,12 @@ export default function PacienteDetalle() {
         <PatientAllergies allergies={paciente.alergias} revisedPalette />
       </div>
 
+      <Tabs key={paciente.id} defaultValue="ficha">
+        <TabsList aria-label="Secciones del paciente">
+          <TabsTrigger value="ficha">Ficha</TabsTrigger>
+          <TabsTrigger value="bioquimicos">Bioquímicos</TabsTrigger>
+        </TabsList>
+        <TabsContent value="ficha" forceMount className="space-y-3 data-[state=inactive]:hidden">
       <PatientHistoryCards key={paciente.id} patient={paciente}
         onSaved={(patch) => setPaciente((current) => current ? { ...current, ...patch } : current)}
         generalCard={
@@ -484,6 +492,12 @@ export default function PacienteDetalle() {
           )}
         </CardContent>
       </Card>
+
+        </TabsContent>
+        <TabsContent value="bioquimicos">
+          <PatientBiochemicals patientId={paciente.id} />
+        </TabsContent>
+      </Tabs>
 
       <Dialog open={open && !appointmentOpen} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto rounded-2xl">

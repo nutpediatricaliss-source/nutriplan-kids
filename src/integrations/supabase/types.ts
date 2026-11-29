@@ -59,6 +59,56 @@ export type Database = {
         }
         Relationships: []
       }
+      bioquimicos: {
+        Row: {
+          created_at: string
+          estado: string | null
+          fecha: string
+          id: string
+          nota: string | null
+          paciente_id: string
+          parametro: string
+          rango: string
+          unidad: string
+          user_id: string
+          valor: string
+        }
+        Insert: {
+          created_at?: string
+          estado?: string | null
+          fecha?: string
+          id?: string
+          nota?: string | null
+          paciente_id: string
+          parametro: string
+          rango?: string
+          unidad?: string
+          user_id: string
+          valor: string
+        }
+        Update: {
+          created_at?: string
+          estado?: string | null
+          fecha?: string
+          id?: string
+          nota?: string | null
+          paciente_id?: string
+          parametro?: string
+          rango?: string
+          unidad?: string
+          user_id?: string
+          valor?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bioquimicos_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       citas: {
         Row: {
           created_at: string

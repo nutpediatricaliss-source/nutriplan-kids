@@ -63,3 +63,8 @@
 # Revised supporting colors
 - [x] Apply isolated theme colors to agenda, patient headers/tags and template panel without changing menu editor or PDF.
 - [x] Verify signed-in views, readability and compilation; commit.
+
+# Patient biochemical results
+- [x] Add private manual laboratory results and owner-scoped autocomplete.
+- [x] Add isolated Bioquímicos tab, multi-row form and editable comparison table.
+- [x] Test rules, signed-in save/edit/delete, unchanged Ficha and compilation; commit.

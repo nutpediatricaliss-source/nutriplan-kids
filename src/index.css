@@ -8,6 +8,9 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    --biochemical-low: 207.94520548 29.55465587% 51.56862745%;
+    --biochemical-normal: 110.45454545 17.46031746% 49.41176471%;
+    --biochemical-high: 9.09090909 44.00000000% 44.11764706%;
     --accent-ui-surface: 0.00000000 0.00000000% 100.00000000%;
     --accent-ui-sage: 98.82352941 33.33333333% 90.00000000%;
     --accent-ui-sage-text: 109.09090909 22.44897959% 28.82352941%;
@@ -180,6 +183,12 @@ All colors MUST be HSL.
 }
 
 @layer components {
+  .biochemical-bajo { --result-color: var(--biochemical-low); color: hsl(var(--result-color)); }
+  .biochemical-normal { --result-color: var(--biochemical-normal); color: hsl(var(--result-color)); }
+  .biochemical-alto { --result-color: var(--biochemical-high); color: hsl(var(--result-color)); }
+  .biochemical-state.biochemical-state { border-color: hsl(var(--result-color) / 0.5); color: hsl(var(--result-color)); }
+  .biochemical-state.biochemical-state[aria-pressed="true"] { background: hsl(var(--result-color)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--result-color)); }
+  .biochemical-state.biochemical-state[aria-pressed="false"]:hover { background: hsl(var(--result-color) / 0.12); }
 
   /* Isolated presentation palette: no effect on meal cards or PDF. */
   .agenda-type-initial { --event-bg: var(--accent-ui-gold); --event-fg: var(--accent-ui-surface); --event-strong: var(--accent-ui-gold); }

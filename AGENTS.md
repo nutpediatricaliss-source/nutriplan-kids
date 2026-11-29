@@ -1,4 +1,5 @@
 # Architecture rules
+- Keep manual biochemical results in an owner-scoped patient module with paginated suggestions, text-valued results and an isolated tab; keep Ficha mounted so switching tabs preserves independent unsaved drafts and never infer laboratory states.
 - Keep supporting accents in shared theme tokens and presentation-only mappings, with opt-in patient tag styles and clipped card-header bands, so palette changes never affect calculations, appointment rules or PDF output.
 - Keep the 24-hour recall as optional consultation text in the existing consultation draft and save payload, with isolated field/preview controls that do not alter nutritional calculations.
 - Keep patient tag normalization in a shared pure helper and suggestions scoped to the signed-in user's paginated patient records and individual field, so forms deduplicate consistently without mixing fields or exposing another user's tags.
