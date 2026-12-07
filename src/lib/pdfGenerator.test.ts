@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type jsPDF from "jspdf";
 import { generatePdf, type PdfConfig, type PdfData } from "./pdfGenerator";
+import { moveMenuItem } from "./menuItemOrder";
 
 type PageSize = { width: number; height: number };
 
-const { pages } = vi.hoisted(() => ({ pages: [] as PageSize[] }));
+const { pages, pdfContents } = vi.hoisted(() => ({ pages: [] as PageSize[], pdfContents: [] as string[] }));
 
 vi.mock("jspdf", async (importOriginal) => {
   const module = await importOriginal<typeof import("jspdf")>();
@@ -12,6 +13,7 @@ vi.mock("jspdf", async (importOriginal) => {
   return {
     default: class extends ActualJsPDF {
       save = ((_filename?: string, options?: { returnPromise: true }) => {
+        pdfContents.push(this.output());
         for (let page = 1; page <= this.getNumberOfPages(); page++) {
           this.setPage(page);
           pages.push({
@@ -73,6 +75,7 @@ function expectLandscape(size: PageSize) {
 describe("PDF page orientation", () => {
   beforeEach(() => {
     pages.length = 0;
+    pdfContents.length = 0;
     vi.stubGlobal("Image", class {
       onload: (() => void) | null = null;
       onerror: ((event: Event) => void) | null = null;
@@ -120,4 +123,20 @@ describe("PDF page orientation", () => {
     expect(pages).toHaveLength(8);
     pages.forEach(expectPortrait);
   });
+
+  for (const estilo of ["lista", "grid"] as const) {
+    it(`prints moved items in their new order in ${estilo} mode`, async () => {
+      const data = makeData();
+      const original = ["PrimeroOriginal", "SegundoOriginal"].map((name, orden) => ({
+        id: name, plan_id: "plan", dia: 1, tiempo_comida: "Comida", tipo: "personalizado", item_id: name,
+        nombre_override: name, orden, porcion: "2", nota_menu: "", marca: null,
+        incluir_detalle_pdf: false, created_at: "2026-12-07",
+      }));
+      data.items = moveMenuItem(original, "SegundoOriginal", 1, { meal: "Comida", beforeId: "PrimeroOriginal" });
+      await generatePdf(data, { ...config, estilo });
+      const output = pdfContents[0] ?? "";
+      expect(output.indexOf("SegundoOriginal")).toBeGreaterThan(-1);
+      expect(output.indexOf("PrimeroOriginal")).toBeGreaterThan(output.indexOf("SegundoOriginal"));
+    });
+  }
 });

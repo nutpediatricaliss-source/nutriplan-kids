@@ -11,3 +11,4 @@
 - Keep normal-plan patient assignment in an isolated debounced selector and patient plan actions in a dedicated card; paginate owner-scoped lists and copy every plan field and item independently so templates and existing plans stay unchanged.
 - Keep patient menu safety checks in a pure whole-word matcher and owner-scoped patient query, deriving badges and a separate alarm category from editor state without altering drag handlers, nutrition math, templates or PDF data.
 - Store exclusive menu marks on each plan item and normalize them in explicit copy/import payloads; color only menu-name text runs in PDF so quantities, layout and recipe pages remain unchanged.
+- Keep existing-item moves separate from search drags, using handle-only activation and a pure ordering helper; persist only meal/order through an invoker-security atomic function so item edits and same-day totals remain intact.

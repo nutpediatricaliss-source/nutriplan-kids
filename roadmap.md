@@ -68,3 +68,8 @@
 - [x] Add private manual laboratory results and owner-scoped autocomplete.
 - [x] Add isolated Bioquímicos tab, multi-row form and editable comparison table.
 - [x] Test rules, signed-in save/edit/delete, unchanged Ficha and compilation; commit.
+
+# Reorder menu items
+- [x] Add handle-only mouse/touch dragging within the selected day with insertion feedback.
+- [x] Save meal/order atomically, preserve item data and template drafts, and keep PDF order.
+- [x] Test ordering rules and signed-in drag/save/reload, including search dragging; commit.

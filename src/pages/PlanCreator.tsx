@@ -1,5 +1,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import GoalBar from "@/components/GoalBar";
+import MovableMenuItem from "@/components/MovableMenuItem";
+import { applyOrderPatches, moveMenuItem, orderedMenuItems, type MenuDrop, type OrderPatch } from "@/lib/menuItemOrder";
 import PlanPatientSelector from "@/components/PlanPatientSelector";
 import ItemMarkControls from "@/components/ItemMarkControls";
 import { itemMarkClass, normalizeItemMark } from "@/lib/itemMarks";
@@ -50,11 +52,15 @@ import {
   DndContext,
   DragOverlay,
   closestCenter,
+  pointerWithin,
+  rectIntersection,
   useSensor,
   useSensors,
   PointerSensor,
   type DragStartEvent,
   type DragEndEvent,
+  type DragMoveEvent,
+  type CollisionDetection,
 } from "@dnd-kit/core";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import {
@@ -147,16 +153,17 @@ function DraggableItem({ id, children }: { id: string; children: React.ReactNode
 }
 
 // ─── Droppable meal slot ────────────────────────────────────────────────────
-function DroppableSlot({ id, children }: { id: string; children: React.ReactNode }) {
+function DroppableSlot({ id, children, highlighted = false, insertionAtEnd = false }: { id: string; children: React.ReactNode; highlighted?: boolean; insertionAtEnd?: boolean }) {
   const { isOver, setNodeRef } = useDroppable({ id });
   return (
     <div
       ref={setNodeRef}
       className={`min-h-[4rem] rounded-lg border-2 border-dashed p-3 transition-colors ${
-        isOver ? "border-primary bg-primary/5" : "border-border/40"
+        isOver || highlighted ? "border-primary bg-primary/5" : "border-border/40"
       }`}
     >
       {children}
+      {insertionAtEnd && <div data-insertion-line className="mt-2 h-0.5 bg-primary" />}
     </div>
   );
 }
@@ -297,6 +304,9 @@ export default function PlanCreator() {
   const [modoPorciones, setModoPorciones] = useState(false);
   const [modoMacros, setModoMacros] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [menuDrop, setMenuDrop] = useState<MenuDrop | null>(null);
+  const [movingItem, setMovingItem] = useState(false);
+  const movingItemRef = useRef(false);
   const [expandedWeek, setExpandedWeek] = useState(0);
   const [pdfDialogOpen, setPdfDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -581,14 +591,74 @@ export default function PlanCreator() {
   });
 
   // ─── Drag and drop ─────────────────────────────────────────────────────
+  const collisionDetection: CollisionDetection = (args) => {
+    if (!String(args.active.id).startsWith("menu-item-")) {
+      // Search dragging keeps its existing nearest-meal behavior.
+      return closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((container) => String(container.id).startsWith("slot-")) });
+    }
+    const collisions = args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args);
+    const row = collisions.find((collision) => String(collision.id).startsWith("menu-item-"));
+    return row ? [row] : collisions.filter((collision) => String(collision.id).startsWith("slot-")).slice(0, 1);
+  };
+
+  const getMenuDrop = (event: DragMoveEvent | DragEndEvent): MenuDrop | null => {
+    if (!String(event.active.id).startsWith("menu-item-") || !event.over) return null;
+    const source = items.find((item) => item.id === event.active.data.current?.itemId);
+    if (!source || source.dia !== currentDay) return null;
+    const overId = String(event.over.id);
+    if (overId.startsWith("slot-")) return { meal: overId.slice(5), beforeId: null };
+    const destination = items.find((item) => item.id === event.over?.data.current?.itemId);
+    if (!destination || destination.dia !== currentDay || destination.id === source.id) return null;
+    const pointer = event.activatorEvent;
+    const y = "clientY" in pointer && typeof pointer.clientY === "number"
+      ? pointer.clientY + event.delta.y
+      : (event.active.rect.current.translated?.top ?? 0) + (event.active.rect.current.translated?.height ?? 0) / 2;
+    const after = y > event.over.rect.top + event.over.rect.height / 2;
+    const mealItems = orderedMenuItems(items.filter((item) => item.dia === currentDay && item.tiempo_comida === destination.tiempo_comida && item.id !== source.id));
+    const next = mealItems[mealItems.findIndex((item) => item.id === destination.id) + 1];
+    return { meal: destination.tiempo_comida, beforeId: after ? next?.id ?? null : destination.id };
+  };
+
   const handleDragStart = (event: DragStartEvent) => {
+    setMenuDrop(null);
     setActiveId(event.active.id as string);
   };
 
   const handleDragEnd = async (event: DragEndEvent) => {
     setActiveId(null);
+    setMenuDrop(null);
     const { active, over } = event;
     if (!over || !plan) return;
+
+    if (String(active.id).startsWith("menu-item-")) {
+      const drop = getMenuDrop(event);
+      const itemId = active.data.current?.itemId as string | undefined;
+      if (!drop || !itemId || movingItemRef.current) return;
+      const next = moveMenuItem(items, itemId, currentDay, drop);
+      const changed = next.some((item) => {
+        const previous = items.find((old) => old.id === item.id);
+        return previous?.orden !== item.orden || previous?.tiempo_comida !== item.tiempo_comida;
+      });
+      if (!changed) return;
+      setItems(next);
+      if (isTemplate) { markTemplateDirty(); return; }
+      movingItemRef.current = true;
+      setMovingItem(true);
+      try {
+        const { data, error } = await supabase.rpc("move_menu_item", {
+          _plan_id: plan.id, _item_id: itemId, _day: currentDay, _meal: drop.meal, _before_id: drop.beforeId ?? undefined,
+        });
+        if (error) throw error;
+        setItems((current) => applyOrderPatches(current, data as OrderPatch[]));
+      } catch {
+        setItems((current) => applyOrderPatches(current, items.map(({ id, orden, tiempo_comida }) => ({ id, orden, tiempo_comida }))));
+        toast.error("No se pudo guardar el movimiento. Inténtalo de nuevo.");
+      } finally {
+        movingItemRef.current = false;
+        setMovingItem(false);
+      }
+      return;
+    }
 
     const dropId = over.id as string;
     if (!dropId.startsWith("slot-")) return;
@@ -754,6 +824,10 @@ export default function PlanCreator() {
 
   const getActiveName = () => {
     if (!activeId) return "";
+    if (activeId.startsWith("menu-item-")) {
+      const item = items.find((item) => item.id === activeId.slice(10));
+      return item ? getItemName(item) : "";
+    }
     if (activeId.startsWith("alimento-")) {
       const aid = activeId.replace("alimento-", "");
       return alimentos.find((a) => a.id === aid)?.nombre ?? "";
@@ -993,8 +1067,10 @@ export default function PlanCreator() {
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={collisionDetection}
       onDragStart={handleDragStart}
+      onDragMove={(event) => setMenuDrop(getMenuDrop(event))}
+      onDragCancel={() => { setActiveId(null); setMenuDrop(null); }}
       onDragEnd={handleDragEnd}
     >
       <div className="space-y-4">
@@ -1374,9 +1450,9 @@ export default function PlanCreator() {
               Día {currentDay} — Semana {Math.ceil(currentDay / 7)}
             </p>
             {tiemposComida.map((tiempo) => {
-              const dayItems = items.filter(
+              const dayItems = orderedMenuItems(items.filter(
                 (i) => i.dia === currentDay && i.tiempo_comida === tiempo
-              );
+              ));
               return (
                 <Card key={tiempo} className={mealAccent(tiempo)}>
                   <CardHeader className="pb-2">
@@ -1401,7 +1477,7 @@ export default function PlanCreator() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <DroppableSlot id={`slot-${tiempo}`}>
+                    <DroppableSlot id={`slot-${tiempo}`} highlighted={menuDrop?.meal === tiempo} insertionAtEnd={menuDrop?.meal === tiempo && menuDrop.beforeId === null}>
                       {dayItems.length === 0 ? (
                         <p className="py-2 text-center text-xs text-muted-foreground">
                           Arrastra alimentos o recetas aquí
@@ -1411,9 +1487,10 @@ export default function PlanCreator() {
                           {dayItems.map((item) => {
                             const macros = item.tipo === "alimento" ? getAlimentoMacros(item.item_id) : item.tipo === "receta" ? getRecetaMacros(item.item_id) : null;
                             return (
-                              <div
+                              <MovableMenuItem
                                 key={item.id}
-                                className="flex items-start gap-2 rounded-lg border bg-background p-2.5"
+                                item={item} name={getItemName(item)} disabled={movingItem}
+                                insertionBefore={menuDrop?.meal === tiempo && menuDrop.beforeId === item.id}
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-1">
@@ -1550,7 +1627,7 @@ export default function PlanCreator() {
                                 >
                                   <X className="h-3.5 w-3.5" />
                                 </button>
-                              </div>
+                              </MovableMenuItem>
                             );
                           })}
                         </div>

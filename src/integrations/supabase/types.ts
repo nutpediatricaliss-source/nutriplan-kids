@@ -29,6 +29,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           calorias?: number | null
           carbohidratos?: number | null
@@ -73,6 +74,7 @@ export type Database = {
           user_id: string
           valor: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estado?: string | null
@@ -124,6 +126,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duracion_min?: number
@@ -179,6 +182,7 @@ export type Database = {
           ree_kcal: number | null
           talla: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           factor_actividad?: number | null
@@ -248,6 +252,7 @@ export type Database = {
           user_id: string
           vitaminas_suplementos: string | null
         }
+        ComputedFields: never
         Insert: {
           alergias?: string[] | null
           alimentos_gustan?: string[] | null
@@ -318,6 +323,7 @@ export type Database = {
           tiempo_comida: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dia: number
@@ -372,10 +378,11 @@ export type Database = {
           pautas_extra: string | null
           recomendaciones: string | null
           snacks_colaciones: string | null
-          tiempos_comida: Json
+          tiempos_comida: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dias?: number
@@ -389,7 +396,7 @@ export type Database = {
           pautas_extra?: string | null
           recomendaciones?: string | null
           snacks_colaciones?: string | null
-          tiempos_comida?: Json
+          tiempos_comida?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
@@ -406,7 +413,7 @@ export type Database = {
           pautas_extra?: string | null
           recomendaciones?: string | null
           snacks_colaciones?: string | null
-          tiempos_comida?: Json
+          tiempos_comida?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -430,6 +437,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contenido?: string
           created_at?: string | null
@@ -469,6 +477,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           carbohidrato_g?: number | null
           created_at?: string
@@ -512,7 +521,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      move_menu_item: {
+        Args: {
+          _before_id?: string
+          _day: number
+          _item_id: string
+          _meal: string
+          _plan_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
