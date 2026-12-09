@@ -484,24 +484,7 @@ async function renderMenuLista(doc: jsPDF, data: PdfData, config: PdfConfig, log
 
 
 function gridItemLabel(item: PlanItem, data: PdfData): string {
-  const anyItem = item as any;
-  let name = "";
-  if (anyItem.nombre_override) name = anyItem.nombre_override;
-  else if (item.tipo === "personalizado") name = "Personalizado";
-  else if (item.tipo === "alimento") {
-    const al = data.alimentos.find((a) => a.id === item.item_id);
-    name = al?.nombre ?? "Alimento";
-    if (item.porcion) {
-      const baseUnit = al?.porcion ? al.porcion.replace(/^[\d.,/\s]+/, "").trim() : "";
-      return `${name} — ${item.porcion}${baseUnit ? " " + baseUnit : ""}`;
-    }
-    return name;
-  } else {
-    const rec = data.recetas.find((r) => r.id === item.item_id);
-    name = rec?.nombre ?? "Receta";
-  }
-  if (item.porcion && item.tipo !== "alimento") name += ` — ${item.porcion}`;
-  return name;
+  return listItemRuns(item, data).map((run) => run.text).join(" ");
 }
 
 function renderMenuGrid(doc: jsPDF, data: PdfData, config: PdfConfig, logoData: LoadedImage | null) {
@@ -597,19 +580,22 @@ function renderMenuGrid(doc: jsPDF, data: PdfData, config: PdfConfig, logoData: 
       doc.setFontSize(FONT);
       const tiempoLines: string[] = doc.splitTextToSize(tiempo, TIEMPO_W - PAD * 2);
       doc.setFont("helvetica", "normal");
-      const cells: { text: string; marca: ItemMark | null; nameStart: number; nameEnd: number }[][] = [];
+      const cells: { text: string; marca: ItemMark | null; ranges: { start: number; end: number }[] }[][] = [];
       for (let i = 0; i < 7; i++) {
         const lines: typeof cells[number] = [];
         if (i < numDays) {
           const items = data.items.filter((it) => it.dia === weekStart + i && it.tiempo_comida === tiempo);
           for (const it of items) {
             const label = `• ${gridItemLabel(it, data)}`;
-            const name = it.nombre_override || (it.tipo === "alimento" ? data.alimentos.find((a) => a.id === it.item_id)?.nombre ?? "Alimento" : it.tipo === "receta" ? data.recetas.find((r) => r.id === it.item_id)?.nombre ?? "Receta" : "Personalizado");
+            const name = listItemRuns(it, data)[0].text;
+            const markedRanges = [{ start: 2, end: 2 + name.length }];
+            if (it.nota_menu) markedRanges.push({ start: label.length - it.nota_menu.length - 2, end: label.length });
             let cursor = 0;
             for (const text of doc.splitTextToSize(label, colW - PAD * 2) as string[]) {
               const found = label.indexOf(text, cursor);
               const offset = found >= 0 ? found : cursor;
-              lines.push({ text, marca: normalizeItemMark(it.marca), nameStart: Math.max(0, 2 - offset), nameEnd: Math.max(0, Math.min(text.length, 2 + name.length - offset)) });
+              const ranges = markedRanges.map(({ start, end }) => ({ start: Math.max(0, start - offset), end: Math.min(text.length, end - offset) })).filter(({ start, end }) => end > start);
+              lines.push({ text, marca: normalizeItemMark(it.marca), ranges });
               cursor = offset + text.length;
             }
           }
@@ -643,15 +629,17 @@ function renderMenuGrid(doc: jsPDF, data: PdfData, config: PdfConfig, logoData: 
           const lineY = y + PAD + 2.6 + k * LINE_H;
           const startX = x + PAD;
           doc.setTextColor(...COLORS.black);
-          if (!line.marca || line.nameEnd <= line.nameStart) { doc.text(line.text, startX, lineY); return; }
-          const before = line.text.slice(0, line.nameStart);
-          const name = line.text.slice(line.nameStart, line.nameEnd);
-          const after = line.text.slice(line.nameEnd);
-          if (before) doc.text(before, startX, lineY);
-          doc.setTextColor(...itemMarkPrintColors[line.marca]);
-          doc.text(name, startX + doc.getTextWidth(before), lineY);
+          if (!line.marca || line.ranges.length === 0) { doc.text(line.text, startX, lineY); return; }
+          let cursor = 0;
+          for (const range of line.ranges) {
+            doc.setTextColor(...COLORS.black);
+            if (range.start > cursor) doc.text(line.text.slice(cursor, range.start), startX + doc.getTextWidth(line.text.slice(0, cursor)), lineY);
+            doc.setTextColor(...itemMarkPrintColors[line.marca]);
+            doc.text(line.text.slice(range.start, range.end), startX + doc.getTextWidth(line.text.slice(0, range.start)), lineY);
+            cursor = range.end;
+          }
           doc.setTextColor(...COLORS.black);
-          if (after) doc.text(after, startX + doc.getTextWidth(before + name), lineY);
+          if (cursor < line.text.length) doc.text(line.text.slice(cursor), startX + doc.getTextWidth(line.text.slice(0, cursor)), lineY);
         });
       });
 
