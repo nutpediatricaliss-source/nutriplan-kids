@@ -1,6 +1,7 @@
 import jsPDF from "jspdf";
 import type { PlanMenu, PlanItem, Alimento, Receta } from "./types";
 import { normalizeItemMark, itemMarkPrintColors, type ItemMark } from "./itemMarks";
+import { pdfQuantity } from "./pdfQuantity";
 
 // ─── Brand colors ──────────────────────────────────────────────────────────
 const COLORS = {
@@ -297,6 +298,30 @@ function renderGeneralidades(doc: jsPDF, config: PdfConfig, logoData: LoadedImag
 
 type ListRun = { text: string; bold: boolean; gold: boolean; marca?: ItemMark | null };
 
+/** Standard PDF fonts lack thirds: compose them using the same font and reserved width. */
+function drawMenuText(doc: jsPDF, text: string, x: number, y: number) {
+  if (!/[⅓⅔]/.test(text)) { doc.text(text, x, y); return; }
+  const fontSize = doc.getFontSize();
+  let cursor = x;
+  for (const part of text.split(/([⅓⅔])/).filter(Boolean)) {
+    const width = doc.getTextWidth(part);
+    if (part === "⅓" || part === "⅔") {
+      const drawColor = doc.getDrawColor();
+      const lineWidth = doc.getLineWidth();
+      doc.setFontSize(fontSize * 0.48);
+      doc.text(part === "⅓" ? "1" : "2", cursor, y - fontSize * 0.105);
+      doc.text("3", cursor + width - doc.getTextWidth("3"), y);
+      doc.setDrawColor(doc.getTextColor());
+      doc.setLineWidth(0.12);
+      doc.line(cursor + width * 0.15, y, cursor + width * 0.85, y - fontSize * 0.26);
+      doc.setDrawColor(drawColor);
+      doc.setLineWidth(lineWidth);
+      doc.setFontSize(fontSize);
+    } else doc.text(part, cursor, y);
+    cursor += width;
+  }
+}
+
 function listItemRuns(item: PlanItem, data: PdfData): ListRun[] {
   const anyItem = item as any;
   let name = "";
@@ -310,15 +335,12 @@ function listItemRuns(item: PlanItem, data: PdfData): ListRun[] {
     const rec = data.recetas.find((r) => r.id === item.item_id);
     name = rec?.nombre ?? "Receta";
   }
-  if (item.porcion) {
-    if (item.tipo === "alimento") {
-      const al = data.alimentos.find((a) => a.id === item.item_id);
-      const baseUnit = al?.porcion ? al.porcion.replace(/^[\d.,/\s]+/, "").trim() : "";
-      qty = `${item.porcion}${baseUnit ? " " + baseUnit : ""}`;
-    } else {
-      qty = String(item.porcion);
-    }
-  }
+  const base = item.tipo === "alimento"
+    ? data.alimentos.find((a) => a.id === item.item_id)?.porcion
+    : item.tipo === "receta"
+      ? data.recetas.find((r) => r.id === item.item_id)?.porcion_base
+      : null;
+  qty = pdfQuantity(base, item.porcion);
   let suffix = qty ? `(${qty})` : "";
   if (item.nota_menu) suffix += `${suffix ? " " : ""}(${item.nota_menu})`;
   return [{ text: name, bold: false, gold: false, marca: normalizeItemMark(item.marca) }, ...(suffix ? [{ text: suffix, bold: false, gold: false }] : [])];
@@ -457,7 +479,7 @@ async function renderMenuLista(doc: jsPDF, data: PdfData, config: PdfConfig, log
             doc.setFontSize(FONT);
             if (wi > 0) x += doc.getTextWidth(" ");
             doc.setTextColor(...(w.gold ? COLORS.darkGold : w.marca ? itemMarkPrintColors[w.marca] : COLORS.black));
-            doc.text(w.text, x, y);
+            drawMenuText(doc, w.text, x, y);
             x += doc.getTextWidth(w.text);
           });
           y += LINE_H;
@@ -629,17 +651,17 @@ function renderMenuGrid(doc: jsPDF, data: PdfData, config: PdfConfig, logoData: 
           const lineY = y + PAD + 2.6 + k * LINE_H;
           const startX = x + PAD;
           doc.setTextColor(...COLORS.black);
-          if (!line.marca || line.ranges.length === 0) { doc.text(line.text, startX, lineY); return; }
+          if (!line.marca || line.ranges.length === 0) { drawMenuText(doc, line.text, startX, lineY); return; }
           let cursor = 0;
           for (const range of line.ranges) {
             doc.setTextColor(...COLORS.black);
-            if (range.start > cursor) doc.text(line.text.slice(cursor, range.start), startX + doc.getTextWidth(line.text.slice(0, cursor)), lineY);
+            if (range.start > cursor) drawMenuText(doc, line.text.slice(cursor, range.start), startX + doc.getTextWidth(line.text.slice(0, cursor)), lineY);
             doc.setTextColor(...itemMarkPrintColors[line.marca]);
-            doc.text(line.text.slice(range.start, range.end), startX + doc.getTextWidth(line.text.slice(0, range.start)), lineY);
+            drawMenuText(doc, line.text.slice(range.start, range.end), startX + doc.getTextWidth(line.text.slice(0, range.start)), lineY);
             cursor = range.end;
           }
           doc.setTextColor(...COLORS.black);
-          if (cursor < line.text.length) doc.text(line.text.slice(cursor), startX + doc.getTextWidth(line.text.slice(0, cursor)), lineY);
+          if (cursor < line.text.length) drawMenuText(doc, line.text.slice(cursor), startX + doc.getTextWidth(line.text.slice(0, cursor)), lineY);
         });
       });
 

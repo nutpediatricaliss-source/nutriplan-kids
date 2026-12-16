@@ -181,4 +181,52 @@ describe("PDF page orientation", () => {
       expect(textRuns.some((run) => run.pageWidth > 290 && run.text === "• Pollo (triturado)")).toBe(true);
     });
   }
+
+  for (const estilo of ["lista", "grid"] as const) {
+    for (const tipo of ["alimento", "receta"] as const) {
+      it(`prints the multiplied base amount once with a separate note for ${tipo} in ${estilo}`, async () => {
+        const data = makeData();
+        data.plan = { ...data.plan, es_plantilla: true };
+        data.items = [{ ...data.items[0], tipo, porcion: "4", nombre_override: "Pollo", nota_menu: "triturado", marca: "blw", incluir_detalle_pdf: false }];
+        data.alimentos = [{ id: "recipe-1", nombre: "Pollo", porcion: "0.25 taza" }] as PdfData["alimentos"];
+        data.recetas = [{ ...data.recetas[0], porcion_base: "0.25 taza" }];
+        await generatePdf(data, { ...config, estilo });
+        const text = textRuns.map(({ text }) => text).join(" ");
+        expect(text.match(/\(1 taza\)/g)).toHaveLength(1);
+        expect(text).toContain("(triturado)");
+        expect(text).not.toContain("(4 taza)");
+        const nameRun = textRuns.find(({ text }) => text.includes("Pollo"));
+        expect(nameRun).toBeDefined();
+        for (const offset of [1, 3, 5]) {
+          expect(Math.abs(parseInt(nameRun?.color.slice(offset, offset + 2) ?? "", 16) - parseInt("#6d28d9".slice(offset, offset + 2), 16))).toBeLessThanOrEqual(1);
+        }
+      });
+
+      it(`uses one base portion when portions are blank for ${tipo} in ${estilo}`, async () => {
+        const data = makeData();
+        data.items = [{ ...data.items[0], tipo, porcion: "", nombre_override: "Pollo", incluir_detalle_pdf: false }];
+        data.alimentos = [{ id: "recipe-1", nombre: "Pollo", porcion: "0.5 taza" }] as PdfData["alimentos"];
+        data.recetas = [{ ...data.recetas[0], porcion_base: "0.5 taza" }];
+        await generatePdf(data, { ...config, estilo });
+        expect(textRuns.map(({ text }) => text).join(" ")).toContain("(½ taza)");
+      });
+    }
+
+    it(`preserves a custom item's written quantity and separate note in ${estilo}`, async () => {
+      const data = makeData();
+      data.items = [{ ...data.items[0], tipo: "personalizado", porcion: "al gusto", nombre_override: "Agua", nota_menu: "tibia", incluir_detalle_pdf: false }];
+      await generatePdf(data, { ...config, estilo });
+      expect(textRuns.map(({ text }) => text).join(" ")).toContain("Agua (al gusto) (tibia)");
+    });
+
+    it(`renders thirds with supported glyphs in ${estilo}`, async () => {
+      const data = makeData();
+      data.items = [{ ...data.items[0], tipo: "alimento", porcion: "2", nombre_override: "Manzana", incluir_detalle_pdf: false }];
+      data.alimentos = [{ id: "recipe-1", nombre: "Manzana", porcion: "1/3 pieza" }] as PdfData["alimentos"];
+      await generatePdf(data, { ...config, estilo });
+      expect(textRuns.some(({ text }) => text === "2")).toBe(true);
+      expect(textRuns.some(({ text }) => text === "3")).toBe(true);
+      expect(textRuns.some(({ text }) => text.includes("⅔"))).toBe(false);
+    });
+  }
 });
