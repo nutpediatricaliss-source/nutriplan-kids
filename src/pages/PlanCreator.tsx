@@ -1549,6 +1549,16 @@ export default function PlanCreator() {
                                     />
                                   )}
 
+                                  {item.tipo === "personalizado" && modoPorciones && (
+                                    <DebouncedInput
+                                      value={item.porcion ?? ""}
+                                      onChange={(v) => updateItem(item.id, { porcion: v })}
+                                      aria-label={`Porción de ${getItemName(item)}`}
+                                      placeholder="Porción (ej. 3 unidades, 1/2 taza)"
+                                      className="h-7 text-xs mt-1"
+                                    />
+                                  )}
+
                                   {item.tipo === "alimento" && modoPorciones && (() => {
                                     const baseAlimento = alimentos.find((a) => a.id === item.item_id);
                                     return (
